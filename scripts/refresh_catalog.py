@@ -21,32 +21,49 @@ USER_AGENT = "PostavkiCatalog/1.0"
 RESPONSE_LIMIT = 4_000_000
 CATEGORIES = {"dairy", "meat", "produce", "grocery", "frozen", "packaging"}
 TERM_FIELDS = {"minimum", "price", "documents", "delivery"}
+CONTACT_FIELDS = {"phone", "email"}
 EMAIL = re.compile(r"[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}", re.I)
 PHONE = re.compile(r"(?<![\d+])(?:\+?7|8)[ \t().\-–—]*(?:\d[ \t().\-–—]*){9}\d(?!\d)")
+PLACEHOLDER_HEADING = re.compile(
+    r"\b(?:access denied|request blocked|attention required|just a moment|checking your browser|"
+    r"verify (?:that )?you are human|forbidden|(?:page )?not found|domain (?:is )?for sale|"
+    r"website (?:under construction|coming soon)|доступ (?:ограничен|запрещ[её]н)|"
+    r"проверка браузера|проверка безопасности|сайт (?:не работает|находится в разработке)|"
+    r"домен (?:припаркован|прода[её]тся)|страница не найдена)\b",
+    re.I,
+)
 
 
 class ContactPage(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.chunks = []
+        self.headings = []
+        self.in_heading = False
         self.skip_content = False
 
     def handle_starttag(self, tag, attrs):
         if tag in {"script", "style"}:
             self.skip_content = True
+        if tag in {"title", "h1"}:
+            self.in_heading = True
         if tag == "a":
             href = dict(attrs).get("href") or ""
-            if href.startswith(("mailto:", "tel:")):
+            if href.lower().startswith(("mailto:", "tel:")):
                 address = unquote(href.split(":", 1)[1]).split("?", 1)[0]
                 self.chunks.append(address)
 
     def handle_endtag(self, tag):
         if tag in {"script", "style"}:
             self.skip_content = False
+        if tag in {"title", "h1"}:
+            self.in_heading = False
 
     def handle_data(self, data):
         if not self.skip_content:
             self.chunks.append(data)
+            if self.in_heading:
+                self.headings.append(data)
 
 
 def phone_digits(phone):
@@ -59,9 +76,24 @@ def phone_digits(phone):
 def extract_contacts(html):
     page = ContactPage()
     page.feed(html)
+    page.close()
     visible = " ".join(page.chunks).replace("\u00a0", " ").replace("\u202f", " ")
     phones = {phone_digits(phone) for phone in PHONE.findall(visible)}
-    return phones, {email.lower() for email in EMAIL.findall(visible)}
+    emails = {email.lower() for email in EMAIL.findall(visible)}
+    headings = " ".join(" ".join(page.headings).split())
+    if PLACEHOLDER_HEADING.search(headings) or (not phones and not emails and not re.search(r"[^\W\d_]{3,}", visible)):
+        raise ValueError("source returned an empty or placeholder page")
+    return phones, emails, visible
+
+
+def normalize_page_text(text):
+    return " ".join(re.findall(r"[^\W_]+", text.casefold().replace("ё", "е")))
+
+
+def mentions_supplier(visible, record):
+    page = f" {normalize_page_text(visible)} "
+    terms = [normalize_page_text(value) for value in (record["name"], *record["products"])]
+    return any(len(term) >= 3 and f" {term} " in page for term in terms)
 
 
 class SameSiteRedirects(HTTPRedirectHandler):
@@ -99,37 +131,53 @@ def fetch_page(url):
 
 
 def refresh_one(source):
-    record = {key: value for key, value in source.items() if key != "contactSelection"}
+    record = {key: value for key, value in source.items() if key not in CONTACT_FIELDS | {"contactSelection"}}
+    selection = source.get("contactSelection", {})
+    phone = phone_digits(selection.get("phone", ""))
+    email = selection.get("email", "").lower()
     phones = set()
     emails = set()
     warnings = []
+    all_pages_verified = True
     primary_url = record["sources"][0]["url"]
     for evidence in record["sources"]:
         url = evidence["url"]
         try:
-            page_phones, page_emails = extract_contacts(fetch_page(url))
+            page_phones, page_emails, visible = extract_contacts(fetch_page(url))
+            if not (phone in page_phones or email in page_emails or mentions_supplier(visible, record)):
+                raise ValueError("supplier name, product or selected contact not found on source page")
         except (OSError, ValueError, LookupError) as error:
             if url == primary_url:
-                return None, [str(error)]
+                return None, [str(error)], False
             warnings.append(f"additional source unavailable: {error}")
+            all_pages_verified = False
             continue
         phones.update(page_phones)
         emails.update(page_emails)
 
-    selection = source.get("contactSelection", {})
-    if expected_phone := selection.get("phone"):
-        phone = phone_digits(expected_phone)
-        if phone in phones:
+    if selection.get("phone"):
+        if phone and phone in phones:
             record["phone"] = f"+7 ({phone[1:4]}) {phone[4:7]}-{phone[7:9]}-{phone[9:]}"
         else:
             warnings.append("selected business phone not found")
-    if expected_email := selection.get("email"):
-        email = expected_email.lower()
+    if email:
         if email in emails:
             record["email"] = email
         else:
             warnings.append("selected business email not found")
-    return record, warnings
+    return record, warnings, all_pages_verified
+
+
+def retain_selected_contacts(source, record, previous):
+    selection = source.get("contactSelection", {})
+    previous_phone = previous.get("phone", "")
+    expected_phone = selection.get("phone", "")
+    previous_digits = phone_digits(previous_phone)
+    if "phone" not in record and previous_digits and previous_digits == phone_digits(expected_phone):
+        record["phone"] = previous_phone
+    previous_email = previous.get("email", "")
+    if "email" not in record and previous_email and previous_email.lower() == selection.get("email", "").lower():
+        record["email"] = previous_email
 
 
 def nonblank(value):
@@ -215,9 +263,9 @@ def main():
     validate({"updatedAt": updated_at, "suppliers": source_list})
     old_records = {record["id"]: record for record in previous["suppliers"]} if previous else {}
     records = []
-    fetched = 0
+    verified = 0
     with ThreadPoolExecutor(max_workers=8) as pool:
-        for source, (record, warnings) in zip(source_list, pool.map(refresh_one, source_list), strict=True):
+        for source, (record, warnings, all_pages_verified) in zip(source_list, pool.map(refresh_one, source_list), strict=True):
             identifier = source["id"]
             for warning in warnings:
                 print(f"{identifier}: {warning}", file=sys.stderr)
@@ -225,16 +273,21 @@ def main():
                 if identifier in old_records:
                     records.append(old_records[identifier])
                 continue
-            fetched += 1
+            if all_pages_verified:
+                verified += 1
+            else:
+                retain_selected_contacts(source, record, old_records.get(identifier, {}))
             records.append(record)
-    if not fetched:
-        print("No supplier sources updated. Existing snapshot preserved.", file=sys.stderr)
+    if not verified or (not previous and verified != len(source_list)):
+        print("Catalog verification incomplete. No snapshot written.", file=sys.stderr)
         return 1
 
-    snapshot = {"updatedAt": updated_at, "suppliers": records}
+    complete = verified == len(source_list)
+    snapshot = {"updatedAt": updated_at if complete else previous["updatedAt"], "suppliers": records}
     validate(snapshot)
     write_snapshot(snapshot)
-    print(f"Snapshot updated: {fetched} fetched, {len(records) - fetched} retained, {len(records)} total")
+    status = "Source and contact checks completed" if complete else "Snapshot partially refreshed; verification date retained"
+    print(f"{status}: {verified} verified, {len(records)} total")
     return 0
 
 
