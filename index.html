@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Каталог оптовых поставщиков продуктов и упаковки. Поиск по товарам и регионам, контакты и сравнение условий.">
+  <meta name="theme-color" content="#162c24">
+  <title>Поставки — каталог для закупок</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5 12 12l8.5-4.5M12 12v9M7.8 5.2l8.4 4.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.4 15.4 4.6 4.6"/></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4.5h12v15l-6-4-6 4z"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M3 19.5h18M5.5 16V9h3v7zm5 0V4.5h3V16zm5 0v-5h3v5z"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M8 4H5.4A1.4 1.4 0 0 0 4 5.5 16 16 0 0 0 18.5 20a1.4 1.4 0 0 0 1.5-1.4V16l-4.5-2-1.5 2a11 11 0 0 1-6-6l2-1.5Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+    <symbol id="i-dairy" viewBox="0 0 24 24"><path d="M8 3h7v4l2 3v10H6V10l2-3Zm0 4h7M6 10h11"/><path d="M11.5 13s-1.8 1.9-1.8 3a1.8 1.8 0 1 0 3.6 0c0-1.1-1.8-3-1.8-3Z"/></symbol>
+    <symbol id="i-meat" viewBox="0 0 24 24"><path d="M13.5 3c-3.1 0-5.7 2.3-6 5.2-.3 2.5.7 3.5-1.1 5.6l-2.7 2.9a2 2 0 1 0 3.7 1.4 2 2 0 1 0 2.2-1l1.5-1.5c2-1.8 3.1-.7 5.6-1.1A5.8 5.8 0 0 0 22 9c0-3.3-3.2-6-8.5-6Z"/></symbol>
+    <symbol id="i-produce" viewBox="0 0 24 24"><path d="M12 8c-3-3-8-1-8 3.5C4 16 7 21 9.5 21c1.2 0 1.4-.7 2.5-.7s1.3.7 2.5.7C17 21 20 16 20 11.5 20 7 15 5 12 8Zm0 0c0-2 1-4 3.5-5"/></symbol>
+    <symbol id="i-grocery" viewBox="0 0 24 24"><path d="M6 14c0 2 1.2 4.5 4 5h4c2.8-.5 4-3 4-5Zm6-1V5m0 7C9 12 7 10 7 7c3 0 5 2 5 5Zm0-2c2.7 0 4-1.6 4-4.5-2.8 0-4 1.6-4 4.5Z"/></symbol>
+    <symbol id="i-frozen" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9 5l3 3 3-3m-6 14 3-3 3 3M5 11l4-1-1-4m8 12-1-4 4-1M8 18l1-4-4-1m14-2-4-1 1-4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#catalog">Перейти к результатам</a>
+  <header class="topbar">
+    <div class="page-width topbar-inner">
+      <a class="brand" href="./" aria-label="Поставки, главная">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg></span>
+        <span>Поставки<span class="brand-subtitle">Каталог для закупок</span></span>
+      </a>
+      <nav class="top-nav" aria-label="Разделы">
+        <button id="view-catalog" class="nav-button" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Каталог</button>
+        <button id="view-saved" class="nav-button" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>Избранное <span id="saved-count" class="nav-count">0</span></button>
+      </nav>
+      <button class="sources-button" type="button" data-open-sources><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>О данных</span></button>
+    </div>
+  </header>
+
+  <main class="page-width main">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-content">
+        <h1 id="page-title">Поставщики<br>продуктов питания</h1>
+        <p>Оптовые продукты, ингредиенты и упаковка.</p>
+        <form id="search-form" class="search-form" role="search" aria-label="Поиск поставщиков">
+          <label class="search-field" for="query">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="field-body"><span class="field-label">Товар или компания</span><input id="query" type="search" placeholder="Например, сыр или мука" maxlength="100" autocomplete="off"></span>
+          </label>
+          <label class="search-field search-location" for="location">
+            <svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>
+            <span class="field-body"><span class="field-label">Город или регион</span><select id="location"><option value="">Все регионы</option></select></span>
+            <svg class="icon select-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+          </label>
+          <button type="submit" class="button search-submit">Найти <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+        </form>
+      </div>
+    </section>
+
+    <div class="catalog-layout" id="catalog" tabindex="-1">
+      <aside class="sidebar" aria-label="Фильтры и сведения о каталоге">
+        <section class="categories" aria-labelledby="categories-title">
+          <h2 id="categories-title">Категории</h2>
+          <div id="category-filters" class="category-filters" role="group" aria-label="Категория поставщика">
+            <button type="button" data-category="all" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Все категории</button>
+            <button type="button" data-category="dairy" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-dairy"/></svg>Молочные продукты</button>
+            <button type="button" data-category="meat" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-meat"/></svg>Мясо и птица</button>
+            <button type="button" data-category="produce" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-produce"/></svg>Овощи и фрукты</button>
+            <button type="button" data-category="grocery" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-grocery"/></svg>Бакалея</button>
+            <button type="button" data-category="frozen" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-frozen"/></svg>Заморозка</button>
+            <button type="button" data-category="packaging" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg>Упаковка</button>
+          </div>
+        </section>
+        <section class="catalog-meta" aria-label="Актуальность каталога">
+          <div class="meta-title"><span class="status-dot" aria-hidden="true"></span>Открытые источники</div>
+          <p id="catalog-count">Загрузка каталога…</p>
+          <p id="catalog-date"></p>
+          <button class="text-button" type="button" data-open-sources>Как собраны данные <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
+        </section>
+      </aside>
+
+      <section class="results-section" aria-labelledby="results-title">
+        <div class="results-header">
+          <div class="results-heading">
+            <h2 id="results-title">Все поставщики</h2>
+            <div class="results-subline"><p id="results-summary" role="status">Загрузка каталога…</p><button id="reset-filters" class="text-button reset-filters" type="button" hidden>Сбросить фильтры</button></div>
+          </div>
+          <label class="sort" for="sort">
+            <span class="visually-hidden">Сортировка</span>
+            <select id="sort"><option value="relevance">По соответствию</option><option value="name">По названию</option><option value="contacts">По наличию контактов</option></select>
+            <svg class="icon select-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+          </label>
+        </div>
+        <div id="results" class="results-grid"></div>
+        <noscript><p class="results-empty">Включите JavaScript, чтобы пользоваться каталогом.</p></noscript>
+      </section>
+    </div>
+  </main>
+
+  <div id="compare-bar" class="compare-bar" aria-label="Выбранные для сравнения поставщики" hidden>
+    <div class="compare-caption"><svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg><strong>Сравнение</strong></div>
+    <div id="compare-items" class="compare-items"></div>
+    <div class="compare-actions"><button id="compare-clear" class="button button-outline" type="button">Очистить</button><button id="compare-open" class="button button-primary" type="button">Сравнить</button></div>
+  </div>
+
+  <dialog id="detail-dialog" class="dialog detail-dialog" aria-labelledby="detail-title">
+    <button class="icon-button dialog-close" type="button" data-dialog-close aria-label="Закрыть карточку"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <div id="detail-content" class="dialog-content"></div>
+  </dialog>
+
+  <dialog id="compare-dialog" class="dialog compare-dialog" aria-label="Сравнение поставщиков">
+    <button class="icon-button dialog-close" type="button" data-dialog-close aria-label="Закрыть сравнение"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <div id="compare-content" class="dialog-content"></div>
+  </dialog>
+
+  <dialog id="sources-dialog" class="dialog sources-dialog" aria-labelledby="sources-title">
+    <form method="dialog"><button class="icon-button dialog-close" aria-label="Закрыть сведения о данных"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></form>
+    <div class="dialog-content">
+      <h2 id="sources-title">О данных каталога</h2>
+      <p>Карточки основаны на открытых страницах поставщиков. Ссылки на контакты, ассортимент и условия есть в карточке каждой компании.</p>
+      <p>Город относится к адресу поставщика. Поиск по региону также учитывает опубликованную географию доставки. Если компания не указала цену, минимальный заказ или сертификаты, это можно уточнить по её контактам.</p>
+      <p>Избранное и заметки хранятся в этом браузере.</p>
+    </div>
+  </dialog>
+
+  <div id="announcer" class="visually-hidden" role="status" aria-atomic="true"></div>
+</body>
+</html>
